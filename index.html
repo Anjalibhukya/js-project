@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Whack-a-Mole Game</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f4f4;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .info {
+            font-size: 18px;
+            margin: 10px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .hole {
+            width: 120px;
+            height: 120px;
+            background-color: #8b5a2b;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .mole {
+            width: 80px;
+            height: 80px;
+            background-color: brown;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            display: none;
+        }
+
+        .mole.active {
+            display: block;
+        }
+
+        button {
+            margin-top: 20px;
+        }
+        .hole {
+    width: 120px;
+    height: 120px;
+    background-color: #8b5a2b;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;   
+}
+
+.mole {
+    width: 80px;
+    height: 80px;
+    background-color: #b22222;
+    border-radius: 50%;
+    position: absolute;
+    bottom: -80px;      
+    left: 50%;
+    transform: translateX(-50%);
+    transition: bottom 0.3s ease;
+}
+
+.mole.active {
+    bottom: 20px;       
+}
+
+    </style>
+</head>
+
+<body>
+
+    <h1>🐹 Whack-a-Mole Game</h1>
+
+    <div class="info">
+        Score: <span id="score">0</span> |
+        Time Left: <span id="time">30</span> sec
+    </div>
+
+    <div class="game-board">
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+        <div class="hole"><div class="mole"></div></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame()">Start Game</button>
+
+    
+    <audio id="popSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+    <audio id="hitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+    <script>
+        const moles = document.querySelectorAll('.mole');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const popSound = document.getElementById('popSound');
+        const hitSound = document.getElementById('hitSound');
+
+        let score = 0;
+        let time = 30;
+        let gameInterval;
+        let timerInterval;
+
+        function randomMole() {
+            moles.forEach(mole => mole.classList.remove('active'));
+
+            const randomIndex = Math.floor(Math.random() * moles.length);
+            const mole = moles[randomIndex];
+
+            mole.classList.add('active');
+            popSound.play();
+
+            mole.onclick = () => {
+                if (mole.classList.contains('active')) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                    mole.classList.remove('active');
+                    hitSound.play();
+                }
+            };
+        }
+
+        function startGame() {
+            score = 0;
+            time = 30;
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = time;
+
+            clearInterval(gameInterval);
+            clearInterval(timerInterval);
+
+            gameInterval = setInterval(randomMole, 800);
+
+            timerInterval = setInterval(() => {
+                time--;
+                timeDisplay.textContent = time;
+
+                if (time === 0) {
+                    clearInterval(gameInterval);
+                    clearInterval(timerInterval);
+                    moles.forEach(mole => mole.classList.remove('active'));
+                    alert("Game Over! Your Score: " + score);
+                }
+            }, 1000);
+        }
+
+        moles.forEach(mole => {
+    mole.addEventListener('click', () => {
+        if (!mole.classList.contains('active')) return;
+
+        score++;
+        scoreDisplay.textContent = score;
+        mole.classList.remove('active');
+        hitSound.play();
+    });
+});
+
+    </script>
+
+</body>
+</html>
